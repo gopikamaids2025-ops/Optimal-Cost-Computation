@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matrix Chain Multiplication</title>
+
+<style>
+body{
+    font-family:Arial,Helvetica,sans-serif;
+    background:#f4f4f4;
+    margin:30px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+h1{
+    text-align:center;
+    color:#0066cc;
+}
+
+button{
+    background:#0066cc;
+    color:white;
+    border:none;
+    padding:12px 25px;
+    border-radius:5px;
+    cursor:pointer;
+    font-size:16px;
+    margin:20px 0;
+}
+
+button:hover{
+    background:#004999;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+th,td{
+    border:1px solid #ccc;
+    padding:8px;
+    text-align:center;
+}
+
+th{
+    background:#0066cc;
+    color:white;
+}
+
+.output{
+    background:#eef;
+    padding:15px;
+    margin-top:20px;
+    border-radius:8px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Matrix Chain Multiplication (Dynamic Programming)</h1>
+
+<button onclick="runProgram()">Run Program</button>
+
+<div id="result"></div>
+
+<div id="table"></div>
+
+</div>
+
+<script>
+
+function matrixChainOrder(dims){
+
+    let n=dims.length-1;
+
+    let m=[];
+    let s=[];
+
+    for(let i=0;i<=n;i++){
+        m.push(new Array(n+1).fill(0));
+        s.push(new Array(n+1).fill(0));
+    }
+
+    for(let l=2;l<=n;l++){
+
+        for(let i=1;i<=n-l+1;i++){
+
+            let j=i+l-1;
+
+            m[i][j]=Number.MAX_SAFE_INTEGER;
+
+            for(let k=i;k<j;k++){
+
+                let cost=m[i][k]+m[k+1][j]+dims[i-1]*dims[k]*dims[j];
+
+                if(cost<m[i][j]){
+                    m[i][j]=cost;
+                    s[i][j]=k;
+                }
+
+            }
+
+        }
+
+    }
+
+    return {m,s};
+
+}
+
+
+function printOptimalParens(s,i,j){
+
+    if(i===j)
+        return "A"+i;
+
+    let k=s[i][j];
+
+    return "("
+        +printOptimalParens(s,i,k)
+        +" × "
+        +printOptimalParens(s,k+1,j)
+        +")";
+
+}
+
+
+
+function displayTable(m,n){
+
+    let html="<h2>DP Cost Table</h2>";
+
+    html+="<table>";
+
+    html+="<tr><th></th>";
+
+    for(let j=1;j<=n;j++)
+        html+="<th>A"+j+"</th>";
+
+    html+="</tr>";
+
+    for(let i=1;i<=n;i++){
+
+        html+="<tr>";
+
+        html+="<th>A"+i+"</th>";
+
+        for(let j=1;j<=n;j++){
+
+            if(j<i)
+                html+="<td>---</td>";
+            else
+                html+="<td>"+m[i][j]+"</td>";
+
+        }
+
+        html+="</tr>";
+
+    }
+
+    html+="</table>";
+
+    document.getElementById("table").innerHTML=html;
+
+}
+
+
+
+function runProgram(){
+
+    let dims=[10,30,5,60,10];
+
+    let n=dims.length-1;
+
+    let result=matrixChainOrder(dims);
+
+    let m=result.m;
+
+    let s=result.s;
+
+    let html="<div class='output'>";
+
+    html+="<h2>Matrix Dimensions</h2>";
+
+    for(let i=0;i<n;i++)
+        html+="A"+(i+1)+" : "+dims[i]+" × "+dims[i+1]+"<br>";
+
+    html+="<br>";
+
+    html+="<b>Minimum Scalar Multiplications :</b> "+m[1][n]+"<br><br>";
+
+    html+="<b>Optimal Parenthesization :</b> ";
+
+    html+=printOptimalParens(s,1,n);
+
+    html+="</div>";
+
+    document.getElementById("result").innerHTML=html;
+
+    displayTable(m,n);
+
+}
+
+</script>
+
+</body>
+</html>
